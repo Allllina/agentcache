@@ -1,0 +1,252 @@
+{
+    "device": "cpu",
+    "version": "0.35.0",
+    "weights": "dummy",
+    "prompts": [
+        321,
+        449,
+        65
+    ],
+    "rows": [
+        {
+            "tail": 1,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 17
+        },
+        {
+            "tail": 1,
+            "policy": "count4",
+            "starts": [
+                0,
+                8,
+                1
+            ],
+            "steps": 16
+        },
+        {
+            "tail": 1,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 17
+        },
+        {
+            "tail": 4,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 20
+        },
+        {
+            "tail": 4,
+            "policy": "count4",
+            "starts": [
+                0,
+                8,
+                1
+            ],
+            "steps": 16
+        },
+        {
+            "tail": 4,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 20
+        },
+        {
+            "tail": 7,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 23
+        },
+        {
+            "tail": 7,
+            "policy": "count4",
+            "starts": [
+                0,
+                8,
+                1
+            ],
+            "steps": 16
+        },
+        {
+            "tail": 7,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 23
+        },
+        {
+            "tail": 8,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 24
+        },
+        {
+            "tail": 8,
+            "policy": "count4",
+            "starts": [
+                0,
+                9,
+                1
+            ],
+            "steps": 17
+        },
+        {
+            "tail": 8,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 24
+        },
+        {
+            "tail": 12,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 28
+        },
+        {
+            "tail": 12,
+            "policy": "count4",
+            "starts": [
+                0,
+                13,
+                1
+            ],
+            "steps": 21
+        },
+        {
+            "tail": 12,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 28
+        },
+        {
+            "tail": 16,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 32
+        },
+        {
+            "tail": 16,
+            "policy": "count4",
+            "starts": [
+                0,
+                17,
+                1
+            ],
+            "steps": 25
+        },
+        {
+            "tail": 16,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 32
+        },
+        {
+            "tail": 24,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 40
+        },
+        {
+            "tail": 24,
+            "policy": "count4",
+            "starts": [
+                0,
+                25,
+                1
+            ],
+            "steps": 33
+        },
+        {
+            "tail": 24,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 40
+        },
+        {
+            "tail": 32,
+            "policy": "native",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 48
+        },
+        {
+            "tail": 32,
+            "policy": "count4",
+            "starts": [
+                0,
+                33,
+                1
+            ],
+            "steps": 41
+        },
+        {
+            "tail": 32,
+            "policy": "quarter",
+            "starts": [
+                0,
+                8,
+                16
+            ],
+            "steps": 48
+        }
+    ]
+}

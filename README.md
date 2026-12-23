@@ -2,6 +2,8 @@
 
 How much does the choice of cache policy depend on when a serving engine can reuse KV blocks? This repository evaluates that question with C++17 trace replay and Python checks.
 
+[Research review and duration experiment](engine/duration.md) examines how long a backfill can occupy KV blocks before it delays the queue head.
+
 ## Engine validation
 
 [CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The trace studies below remain simulations. No GPU performance measurements are available.
