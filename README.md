@@ -8,6 +8,20 @@
 
 [Where did the time go?](engine/results.md#where-the-delay-appears) In 96 additional CPU batches, we varied how long the promoted request kept decoding. In all 24 comparisons, extending its output from one to eight tokens increased the time penalty during steps 2–7. The end-to-end effect was less consistent.
 
+## How the experiments fit together
+
+```mermaid
+flowchart TD
+    A["FreeInference and Chutes traces"] --> B["C++17 cache and queue replay"]
+    B --> C["Held-out wait times and shared blocks"]
+    D["Synthetic prompts and SmolLM2-135M"] --> E["vLLM CPU scheduler"]
+    E --> F["First-token latency and per-step timings"]
+    C --> G["Offline verification with make check"]
+    F --> G
+```
+
+Replay measures policy effects under fixed request durations. The CPU experiments measure elapsed time on controlled inputs. Both paths save evidence that can be checked without downloading the inputs.
+
 ## What the simulations revealed
 
 [Research review and duration experiment](engine/duration.md) examines how long a backfill can occupy KV blocks before it delays the queue head.
@@ -57,3 +71,7 @@ Raw traces, upstream implementations, per-request logs and compiled binaries are
 ## Attribution
 
 The replay studies use [Harvard MaDSys LLM Prefix-Cache Block Traces](https://huggingface.co/datasets/harvardMadsys/2026_prefixcache), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We sampled windows, simulated admission and eviction, and aggregated the resulting metrics. See Yiyu Liu, Minlan Yu and Juncheng Yang (2026), [When Fancy Eviction Fails](https://arxiv.org/abs/2609.28870). [PrefixSim](https://github.com/cacheMon/PrefixSim) supplies the external replay baseline. The CPU experiments use [vLLM](https://github.com/vllm-project/vllm) and [SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) with synthetic token IDs.
+
+## License
+
+Original AgentCache code is available under the [MIT License](LICENSE). The external traces, model weights and upstream projects retain their own licenses.
