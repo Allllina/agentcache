@@ -2,6 +2,10 @@
 
 How much does the choice of cache policy depend on when a serving engine can reuse KV blocks? This repository evaluates that question with C++17 trace replay and Python checks.
 
+## Engine validation
+
+[CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The admission experiments below remain simulations. No GPU performance measurements are available.
+
 ## Admission scheduling
 
 [Bounded overtaking under KV pressure](admission/README.md) compares FIFO with three capacity-aware alternatives. At 16K blocks, allowing four overtakes reduced the fraction waiting from 31.56% to 28.11%. One request still waited 71.63 seconds longer than under FIFO. The [paired results](admission/summary.csv) track individual harm alongside averages.

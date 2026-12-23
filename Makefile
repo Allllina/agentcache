@@ -19,3 +19,12 @@ parallel/run: parallel/run.cpp parallel/scheduler.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
 admission/run: admission/run.cpp parallel/scheduler.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
+
+.PHONY: engine-check engine-smoke
+engine/reference: engine/reference.cpp parallel/scheduler.hpp live/cache.hpp
+	$(CXX) $(FLAGS) $< -o $@
+engine-check: engine/reference
+	$(PYTHON) engine/pool.py
+	$(PYTHON) engine/compare.py
+engine-smoke:
+	$(PYTHON) engine/smoke.py

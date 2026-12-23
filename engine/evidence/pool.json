@@ -1,0 +1,10 @@
+{
+    "vllm": "0.35.0",
+    "component": "BlockPool",
+    "free_slots": 4,
+    "shared_pin": true,
+    "reverse_order_supplied": true,
+    "tail_evicted": true,
+    "group_isolation": true,
+    "reset": true
+}

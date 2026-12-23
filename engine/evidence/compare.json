@@ -1,0 +1,34 @@
+{
+    "vllm": "0.35.0",
+    "seed": 23,
+    "runs": [
+        {
+            "capacity_blocks": 16,
+            "requests": 2000,
+            "hit_blocks": 1680,
+            "mismatches": 0,
+            "first": []
+        },
+        {
+            "capacity_blocks": 32,
+            "requests": 2000,
+            "hit_blocks": 2589,
+            "mismatches": 0,
+            "first": []
+        },
+        {
+            "capacity_blocks": 64,
+            "requests": 2000,
+            "hit_blocks": 3999,
+            "mismatches": 0,
+            "first": []
+        },
+        {
+            "capacity_blocks": 128,
+            "requests": 2000,
+            "hit_blocks": 5875,
+            "mismatches": 0,
+            "first": []
+        }
+    ]
+}
