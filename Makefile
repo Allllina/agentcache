@@ -2,7 +2,9 @@ CXX ?= c++
 PYTHON ?= python3
 FLAGS = -O3 -std=c++17 -Wall -Wextra -pedantic
 .PHONY: check
-check: live/replay parallel/run admission/run
+check: gate/run live/replay parallel/run admission/run
+	./gate/run
+	$(PYTHON) gate/check.py
 	./live/replay
 	./parallel/run
 	./admission/run
@@ -21,7 +23,7 @@ live/replay: live/replay.cpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
 parallel/run: parallel/run.cpp parallel/scheduler.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
-admission/run: admission/run.cpp parallel/scheduler.hpp live/cache.hpp
+admission/run: admission/run.cpp admission/replay.hpp gate/history.hpp parallel/scheduler.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
 
 .PHONY: engine-check engine-smoke
@@ -40,3 +42,6 @@ engine-admit:
 .PHONY: engine-duration
 engine-duration:
 	$(PYTHON) engine/duration.py
+
+gate/run: gate/run.cpp admission/replay.hpp gate/history.hpp parallel/scheduler.hpp live/cache.hpp
+	$(CXX) $(FLAGS) $< -o $@
