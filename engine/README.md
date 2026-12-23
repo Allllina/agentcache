@@ -103,14 +103,13 @@ The CPU path uses float32. The test forces 17 slots including the null slot to c
 
 ### GPU acceptance criteria
 
-Status pending. Use a dedicated CUDA device, the same verified checkpoint and a CUDA build of vLLM 0.35.0. Record the driver version and device load separately. Run two fresh processes and preserve both reports.
+Status pending. Use a dedicated single-GPU host or container with one device visible to both CUDA and nvidia-smi. Install the CUDA build of vLLM 0.35.0 with Python 3.12 and prepare the checkpoint above. Run from the repository root.
 
-    out="$(mktemp -d)"
-    for run in 1 2
-    do
-        CUDA_VISIBLE_DEVICES=0 python engine/timed.py --device cuda --model "$model" --output "$out/gpu-$run.json"
-        python engine/summarize_timing.py "$out/gpu-$run.json" > "$out/gpu-$run.csv"
-    done
+    out="$(mktemp -d)/pair"
+    python engine/run_cuda.py "$model" "$out"
+
+The runner checks checkpoint hashes before and after, launches two independent processes, and saves raw JSON and CSV summaries. It samples driver version, GPU utilization (%) and memory (MiB) before and after each process. These four snapshots cannot establish continuous isolation. The final summary.json appears only after pair validation. Discard incomplete directories from comparisons and keep their records for troubleshooting. Review throughput reversals alongside both TTFT columns. To check the raw pair offline run
+
     python engine/check_pair.py "$out/gpu-1.json" "$out/gpu-2.json"
 
 Require 144 valid measured batches per process, a matching GPU, dtype and software stack, cold caches, identical generated IDs across policies within each case, and the admission steps above. Report both sessions separately with second- and third-request TTFT and paired throughput changes. Retain negative results and flag sign reversals. CUDA uses automatic dtype selection. Compare policies within each device. Cross-device timings also reflect precision and kernel differences.
