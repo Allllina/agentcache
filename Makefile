@@ -11,6 +11,7 @@ check: live/replay parallel/run admission/run
 	$(PYTHON) parallel/check.py
 	$(PYTHON) cross/report.py
 	$(PYTHON) admission/check.py
+	$(PYTHON) adaptive/check.py
 
 live/replay: live/replay.cpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@

@@ -6,6 +6,8 @@ How much does the choice of cache policy depend on when a serving engine can reu
 
 [Bounded overtaking under KV pressure](admission/README.md) compares FIFO with three capacity-aware alternatives. At 16K blocks, allowing four overtakes reduced the fraction waiting from 31.56% to 28.11%. One request still waited 71.63 seconds longer than under FIFO. The [paired results](admission/summary.csv) track individual harm alongside averages.
 
+[Dynamic capacity reservation](adaptive/README.md) tests whether a block budget protects waiting requests. At 16K it reduced the number of requests delayed relative to FIFO at the cost of higher queueing rates versus the count-only policy. The benefit reversed at 32K on the original windows.
+
 ## Cache policy results
 
 On eight 5,000-request windows from FreeInference and Chutes, the preferred policy between LRU and Second Chance changed in 6 of 24 settings when going from arrival-ordered serial replay to concurrent admission with immediate reuse. Delaying visibility until completion changed 5 of 24 relative to the same serial baseline. Each window was reused at three capacities.
