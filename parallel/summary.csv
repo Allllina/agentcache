@@ -1,0 +1,13 @@
+windows,mode,n,wins,ties,median_pp,flips_vs_arrival,hole_cases,lru_wait_pct
+ABCD,completion,12,12,0,0.43038,3,0,0.0
+ABCD,arrival,12,9,0,0.3161,0,0,0.0
+ABCD,early,12,8,0,0.06865,5,0,20.373
+ABCD,late,12,10,0,0.18253,3,6,23.982
+EFGH,completion,12,9,0,0.28815,0,0,0.0
+EFGH,arrival,12,9,0,0.12762,0,0,0.0
+EFGH,early,12,10,0,0.28813,1,0,0.282
+EFGH,late,12,11,0,0.32548,2,1,0.353
+ABCDEFGH,completion,24,21,0,0.32694,3,0,0.0
+ABCDEFGH,arrival,24,18,0,0.24459,0,0,0.0
+ABCDEFGH,early,24,18,0,0.17023,6,0,10.328
+ABCDEFGH,late,24,21,0,0.23801,5,7,12.168

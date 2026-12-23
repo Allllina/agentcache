@@ -1,0 +1,30 @@
+# AgentCache
+
+How much does the choice of cache policy depend on when a serving engine can reuse KV blocks? This repository evaluates that question with C++17 trace replay and Python checks.
+
+## Results
+
+On eight 5,000-request windows from FreeInference and Chutes, the preferred policy between LRU and Second Chance changed in 6 of 24 settings when going from arrival-ordered serial replay to concurrent admission with immediate reuse. Delaying visibility until completion changed 5 of 24 relative to the same serial baseline. Each window was reused at three capacities.
+
+These are simulations. The recorded durations remain fixed. The model does not predict GPU latency or reproduce the full vLLM scheduler.
+
+## Verify the snapshot
+
+Run from the repository root with Python 3.12, prometheus-client and a C++17 compiler.
+
+    c++ -O3 -std=c++17 parallel/run.cpp -o parallel/run
+    ./parallel/run
+    python3 live/test_probe.py
+    python3 live/check.py
+    python3 parallel/check.py
+    python3 cross/report.py
+
+The binary without arguments runs assertions. Python checks compare the included aggregate tables. The probe test uses synthetic metrics.
+
+## Reproduce from traces
+
+1. [PrefixSim comparison](cross/README.md) describes upstream versions and trace preparation.
+2. [Serial replay](live/README.md) compares release orders and lookup rules.
+3. [Concurrent replay](parallel/README.md) adds reference counts, capacity limits and FIFO admission.
+
+Raw traces, upstream implementations, per-request logs and compiled binaries are excluded. Obtain traces from [Harvard MaDSys](https://huggingface.co/datasets/harvardMadsys/2026_prefixcache) under the provider's terms.
