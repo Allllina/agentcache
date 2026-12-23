@@ -4,7 +4,9 @@ How much does the choice of cache policy depend on when a serving engine can reu
 
 ## Engine validation
 
-[CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The admission experiments below remain simulations. No GPU performance measurements are available.
+[CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The trace studies below remain simulations. No GPU performance measurements are available.
+
+[Live CPU scheduler experiment](engine/README.md#scheduler-integration) ran four cases under three policies in vLLM. With a long backfill, reserving capacity restored the blocked request’s start from step 25 to step 8 while increasing total steps from 33 to 40. These are scheduling steps on dummy weights, not latency measurements.
 
 ## Admission scheduling
 

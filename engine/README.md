@@ -20,7 +20,7 @@ A tiny two-layer Llama configuration uses dummy weights and token IDs only. Each
 
     CUDA_VISIBLE_DEVICES=0 python engine/gpu.py /path/to/local/model
 
-Use a dedicated GPU with a compatible full-attention model, vocabulary above 107 and at least 2,048 positions. Six alternating cold/warm pairs per configuration use batches 1 and 8 and output lengths 1 and 64. Reset before each case, and prime warm cases outside the timer. The benchmark checks cached-token counts and generated lengths. It times blocking calls, including host overhead. One-token wall time measures whole-batch completion, not server-side TTFT. This tests stock vLLM with controlled cache state. AgentCache's experimental admission policy has not been installed in the engine.
+Use a dedicated GPU with a compatible full-attention model, vocabulary above 107 and at least 2,048 positions. Six alternating cold/warm pairs per configuration use batches 1 and 8 and output lengths 1 and 64. Reset before each case, and prime warm cases outside the timer. The benchmark checks cached-token counts and generated lengths. It times blocking calls, including host overhead. One-token wall time measures whole-batch completion, not server-side TTFT. This tests stock vLLM with controlled cache state. The separate scheduler experiment below runs through a custom scheduler class.
 
 ## Recorded environment
 
@@ -32,3 +32,20 @@ The macOS arm64 run used Python 3.12, PyTorch 2.14.0 and the vLLM 0.35.0 CPU sou
     make engine-check engine-smoke
 
 The [pool checks](evidence/pool.json), [per-capacity results](evidence/compare.json) and [generation counts](evidence/smoke.json) contain only aggregate test outputs. The GPU benchmark stopped at the hardware preflight because no CUDA GPU was visible.
+
+## Scheduler integration
+
+Run `make engine-admit` in the CPU environment above. The harness installs a synchronous Scheduler subclass through the scheduler_cls constructor argument for this process only. Native passes the queue unchanged to vLLM. Count4 allows up to four overtakes. Quarter adds the capacity check from the [reservation experiment](../adaptive/README.md). All modes call the same native allocator, scheduler and model runner. The switch and event collector are process-wide for this isolated test. Never share this harness across servers.
+
+The pool uses 17 slots including one null slot, with 32 tokens per block. Each batch contains three distinct synthetic prompts. The first request runs while the next two compete for space in the pressure cases. Step indices start at zero. Each cell lists admission steps for the second and third requests, followed by total steps in parentheses.
+
+| Prompt lengths | Native | Count4 | Quarter |
+|---|---|---|---|
+| 321, 289, 65 | 8, 8 (16) | 8, 1 (16) | 8, 1 (16) |
+| 321, 449, 65 | 8, 16 (40) | 25, 1 (33) | 8, 16 (40) |
+| 129, 97, 65 | 0, 0 (8) | 0, 0 (8) | 0, 0 (8) |
+| 321, 289, 129 | 8, 8 (16) | 8, 1 (16) | 8, 8 (16) |
+
+The third request in the second case generates 24 tokens. All others generate eight. The harness clears the cache between batches, verifies completion and identical output token IDs across policies, and checks [the admission records](evidence/admit.json). The final case illustrates unnecessary conservatism when a five-block backfill exceeds the four-block budget.
+
+This is a mechanism test on vLLM 0.35.0 with synthetic token IDs and dummy weights. It considers at most one promotion per scheduling step among the first eight waiting requests, estimates prompt blocks before decode growth, and falls back to native order for a blocked request with cached tokens. The harness tests a single full-attention group, synchronous FCFS, no preemption and no external KV transfers. It does not establish throughput, TTFT, starvation bounds or general workload improvements.

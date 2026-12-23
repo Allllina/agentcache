@@ -12,6 +12,7 @@ check: live/replay parallel/run admission/run
 	$(PYTHON) cross/report.py
 	$(PYTHON) admission/check.py
 	$(PYTHON) adaptive/check.py
+	$(PYTHON) engine/check_admit.py
 
 live/replay: live/replay.cpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
@@ -28,3 +29,7 @@ engine-check: engine/reference
 	$(PYTHON) engine/compare.py
 engine-smoke:
 	$(PYTHON) engine/smoke.py
+
+.PHONY: engine-admit
+engine-admit:
+	$(PYTHON) engine/admit.py
