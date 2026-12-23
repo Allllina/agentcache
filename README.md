@@ -6,6 +6,8 @@ How much does the choice of cache policy depend on when a serving engine can reu
 
 [Held-out benchmark](gate/README.md) rejected a duration-based admission rule on previously unused windows. The test compares queueing under six policies and separates observed history from a future-informed diagnostic.
 
+[Cache-state investigation](mechanism/README.md) traces a simulated 63.56-second delay to 4,478 fewer shared slots across the same active jobs. A separate vLLM pool test isolates how eviction and delayed publication interact.
+
 ## Engine validation
 
 [CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The trace studies below remain simulations. No GPU performance measurements are available.

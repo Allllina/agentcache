@@ -1,6 +1,7 @@
 #pragma once
 #include "../live/cache.hpp"
 #include <queue>
+#include "../mechanism/copies.hpp"
 #include <numeric>
 struct Job{
     Cost start,end;
@@ -11,7 +12,8 @@ struct Scheduler:Pool {
     vector<int> refs;
     int available;
     bool early;
-    Scheduler(int cap,int keys,bool sc,bool immediate):Pool(cap,keys,true,sc),refs(cap+1),available(cap),early(immediate){}
+    Published copies;
+    Scheduler(int cap,int keys,bool sc,bool immediate,Copies mode=Copies::legacy):Pool(cap,keys,true,sc),refs(cap+1),available(cap),early(immediate),copies(cap,mode){}
     bool admit(const vector<ID>& r, Job& job, Stats& a){
         size_t h=0,shared=0;
         for(auto key:r){
@@ -35,9 +37,9 @@ struct Scheduler:Pool {
                 q[i].ref=false;pop(i);push(i);i=q[0].next;
             }
             assert(!refs[i]);pop(i);refs[i]=1;available--;
-            if(q[i].key&&index[q[i].key]==i)index[q[i].key]=0;
+            if(q[i].key)copies.evict(i,index[q[i].key]);
             q[i].key=r[j];p.push_back(i);
-            if(early)index[r[j]]=i;
+            if(early)copies.publish(i,index[r[j]]);
         }
         assert(available>=0);
         return true;
@@ -45,7 +47,7 @@ struct Scheduler:Pool {
     void finish(Job& job){
         for(int j=int(job.slots.size())-1;j>=0;j--){
             int i=job.slots[j];assert(refs[i]>0);
-            if(!early && size_t(j)>=job.hits)index[q[i].key]=i;
+            if(!early && size_t(j)>=job.hits)copies.publish(i,index[q[i].key]);
             if(--refs[i]==0){push(i);available++;}
         }
         job.slots.clear();

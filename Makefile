@@ -2,7 +2,9 @@ CXX ?= c++
 PYTHON ?= python3
 FLAGS = -O3 -std=c++17 -Wall -Wextra -pedantic
 .PHONY: check
-check: gate/run live/replay parallel/run admission/run
+check: mechanism/run gate/run live/replay parallel/run admission/run
+	./mechanism/run
+	$(PYTHON) mechanism/check.py
 	./gate/run
 	$(PYTHON) gate/check.py
 	./live/replay
@@ -21,13 +23,13 @@ check: gate/run live/replay parallel/run admission/run
 
 live/replay: live/replay.cpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
-parallel/run: parallel/run.cpp parallel/scheduler.hpp live/cache.hpp
+parallel/run: parallel/run.cpp parallel/scheduler.hpp mechanism/copies.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
-admission/run: admission/run.cpp admission/replay.hpp gate/history.hpp parallel/scheduler.hpp live/cache.hpp
+admission/run: admission/run.cpp admission/replay.hpp gate/history.hpp parallel/scheduler.hpp mechanism/copies.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
 
 .PHONY: engine-check engine-smoke
-engine/reference: engine/reference.cpp parallel/scheduler.hpp live/cache.hpp
+engine/reference: engine/reference.cpp parallel/scheduler.hpp mechanism/copies.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
 engine-check: engine/reference
 	$(PYTHON) engine/pool.py
@@ -43,5 +45,8 @@ engine-admit:
 engine-duration:
 	$(PYTHON) engine/duration.py
 
-gate/run: gate/run.cpp admission/replay.hpp gate/history.hpp parallel/scheduler.hpp live/cache.hpp
+gate/run: gate/run.cpp admission/replay.hpp gate/history.hpp parallel/scheduler.hpp mechanism/copies.hpp live/cache.hpp
+	$(CXX) $(FLAGS) $< -o $@
+
+mechanism/run: mechanism/run.cpp admission/replay.hpp gate/history.hpp parallel/scheduler.hpp mechanism/copies.hpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@

@@ -1,0 +1,29 @@
+{
+    "version": "0.35.0",
+    "runs": [
+        {
+            "evict": false,
+            "immediate": false,
+            "shared": 2,
+            "free": 2
+        },
+        {
+            "evict": false,
+            "immediate": true,
+            "shared": 2,
+            "free": 2
+        },
+        {
+            "evict": true,
+            "immediate": false,
+            "shared": 0,
+            "free": 0
+        },
+        {
+            "evict": true,
+            "immediate": true,
+            "shared": 2,
+            "free": 2
+        }
+    ]
+}

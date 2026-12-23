@@ -6,6 +6,20 @@
 #include <limits>
 
 enum class Guard { none, age, history, future };
+struct Snapshot {
+    Cost at;
+    int id,free,hits,shared;
+    bool admitted;
+};
+struct Audit {
+    vector<Snapshot> heads;
+    int target=-1;
+    Cost freeze_at=numeric_limits<Cost>::max();
+    struct Holder {int id,blocks,exclusive; Cost start,end;};
+    vector<Holder> holders;
+    int unique_keys=0;
+    long long duplicates=0, fallback=0;
+};
 struct Result {
     Stats scored, warm;
     vector<Cost> waits;
@@ -14,9 +28,9 @@ struct Result {
 };
 
 Result replay(const Trace& trace, vector<Job> jobs, const vector<int>& order,
-              int cap, ID keys, bool early, int limit, int warmup, int divisor = 0, Guard guard = Guard::none) {
+              int cap, ID keys, bool early, int limit, int warmup, int divisor = 0, Guard guard = Guard::none, Copies mode=Copies::legacy, Audit* audit=nullptr) {
     History history;
-    Scheduler pool(cap, keys, false, early);
+    Scheduler pool(cap, keys, false, early, mode);
     Result out;
     out.waits.assign(jobs.size(), -1);
     out.passed.resize(jobs.size());
@@ -50,10 +64,35 @@ Result replay(const Trace& trace, vector<Job> jobs, const vector<int>& order,
             // Keep space for each skipped request individually after regular jobs drain.
             int budget = divisor ? min(cap / divisor, cap - largest_skipped) : cap;
             bool allowed = !divisor || j == 0 || outstanding + size <= budget;
+            if(j && audit && now>=audit->freeze_at) break;
             if(j && guard==Guard::history && !history.permits(now)) break;
             if(j && guard==Guard::future){
                 assert(!running.empty());
                 allowed = job.end-job.start <= running.top().first-now;
+            }
+            if(audit && j==0) {
+                if(id==audit->target && audit->holders.empty()){
+                    vector<ID> pinned;
+                    auto live=running;
+                    while(!live.empty()){
+                        auto [end,other]=live.top();live.pop();
+                        int exclusive=0;
+                        for(int slot:jobs[other].slots){
+                            exclusive+=pool.refs[slot]==1;
+                            pinned.push_back(pool.q[slot].key);
+                        }
+                        audit->holders.push_back({other,int(jobs[other].slots.size()),exclusive,
+                            jobs[other].start+out.waits[other]-now,end-now});
+                    }
+                    sort(pinned.begin(),pinned.end());
+                    audit->unique_keys=int(unique(pinned.begin(),pinned.end())-pinned.begin());
+                }
+                int hits=0,shared=0;
+                for(auto key:trace[id]){
+                    int slot=pool.index[key];if(!slot)break;
+                    ++hits;shared+=pool.refs[slot]>0;
+                }
+                audit->heads.push_back({now,id,pool.available,hits,shared,size-shared<=pool.available});
             }
             if (allowed && pool.admit(trace[id], job, id < warmup ? out.warm : out.scored)) {
                 for (size_t b = 0; b < j; ++b) ++out.passed[ready[b]];
@@ -83,6 +122,10 @@ Result replay(const Trace& trace, vector<Job> jobs, const vector<int>& order,
     assert(pool.available == cap && outstanding == 0);
     assert(*min_element(out.waits.begin(), out.waits.end()) >= 0);
     assert(*max_element(out.passed.begin(), out.passed.end()) <= limit);
+    if(audit){
+        audit->duplicates=pool.copies.duplicates;
+        audit->fallback=pool.copies.fallback;
+    }
     out.span = now - jobs[order.front()].start;
     return out;
 }
