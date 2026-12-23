@@ -9,6 +9,8 @@ from check_admit import verify
 
 
 def summarize(data):
+    if not __debug__:
+        raise RuntimeError("Timing validation requires assertions enabled")
     runs = data["runs"]
     assert len(runs) == 144 and data["device"] in {"cpu", "cuda"}
     policies = ("native", "count4", "quarter")

@@ -22,3 +22,5 @@ admission/run
 engine/reference
 gate/run
 mechanism/run
+*.safetensors
+/SmolLM2-135M/

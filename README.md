@@ -1,6 +1,12 @@
 # AgentCache
 
-How much does the choice of cache policy depend on when a serving engine can reuse KV blocks? This repository evaluates that question with C++17 trace replay and Python checks.
+**When should an LLM scheduler let a short request skip the queue?** AgentCache tests the trade-off between time to first token (TTFT), throughput and delays to requests already waiting for KV cache space.
+
+[Scheduler implementation](engine/reservation.py) · [Real-weight CPU results](engine/results.md) · [Verify locally](#verify-the-snapshot) · [GPU protocol](engine/README.md#gpu-acceptance-criteria)
+
+**Key result from 144 measured CPU batches with SmolLM2-135M.** In one pressure case, reserving KV space let the third request get its first token earlier in all 12 comparisons. The second request still started at step 8 but its median time to first token rose from 996 to 1,929 ms. The scheduling step concealed a latency regression. Inputs were synthetic. GPU validation is pending.
+
+## What the simulations revealed
 
 [Research review and duration experiment](engine/duration.md) examines how long a backfill can occupy KV blocks before it delays the queue head.
 
@@ -8,7 +14,7 @@ How much does the choice of cache policy depend on when a serving engine can reu
 
 [Cache-state investigation](mechanism/README.md) traces a simulated 63.56-second delay to 4,478 fewer shared slots across the same active jobs. A separate vLLM pool test isolates how eviction and delayed publication interact.
 
-## Engine validation
+## Earlier engine checks with dummy weights
 
 [CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The trace studies below remain simulations. No GPU performance measurements are available.
 
@@ -30,11 +36,13 @@ These are simulations. The recorded durations remain fixed. The model does not p
 
 ## Verify the snapshot
 
-Run from the repository root with Python 3.12, prometheus-client and a C++17 compiler.
+Use Python 3.12, Make, a C++17 compiler and the pinned Python dependency. From a fresh checkout run
 
-    make check
+    python3.12 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+    make -j2 check PYTHON=.venv/bin/python
 
-The three C++ programs run assertion tests without arguments. Python checks compare the included aggregate tables. The probe test uses synthetic metrics.
+This builds five C++ executables, runs synthetic tests, checks replay tables and recomputes the timing summaries from saved batches. It needs no model, raw traces, vLLM installation or GPU. [Rerunning inference](engine/README.md#real-weights) requires a separate environment.
 
 ## Reproduce from traces
 

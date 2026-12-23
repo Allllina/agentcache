@@ -9,6 +9,8 @@ from check_admit import verify
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Timing requires assertions enabled")
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", choices=["cpu", "cuda"], required=True)
     parser.add_argument("--model", type=Path)
@@ -21,8 +23,8 @@ def main():
         raise RuntimeError("backend mismatch")
     if cuda and not (args.model and args.model.is_dir()):
         parser.error("CUDA requires a local full-attention model")
-    if not cuda and args.model:
-        parser.error("CPU fixture uses dummy weights only")
+    if args.model and not args.model.is_dir():
+        parser.error("model directory does not exist")
     if args.output.exists():
         parser.error("choose a new output file")
     if vllm.__version__.split("+")[0] != "0.35.0":
@@ -98,7 +100,13 @@ def main():
             engine=vllm.__version__,
             torch=torch.__version__,
             device=args.device,
-            model=args.model.name if cuda else "dummy-llama-2-layer",
+            model=args.model.name if args.model else "dummy-llama-2-layer",
+            weights="safetensors" if args.model else "dummy",
+            dtype=str(model.llm_engine.model_config.dtype),
+            threads=torch.get_num_threads(),
+            order_seed=61,
+            block_size=32,
+            pool_slots=17,
             gpu=torch.cuda.get_device_name(0) if cuda else None,
             runs=rows,
         )

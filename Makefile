@@ -3,6 +3,9 @@ PYTHON ?= python3
 FLAGS = -O3 -std=c++17 -Wall -Wextra -pedantic
 .PHONY: check
 check: mechanism/run gate/run live/replay parallel/run admission/run
+	$(PYTHON) -c 'import sys; sys.exit("Assertions disabled") if not __debug__ else None'
+	$(PYTHON) -m unittest discover -s tests
+	$(PYTHON) engine/check_bundle.py
 	./mechanism/run
 	$(PYTHON) mechanism/check.py
 	./gate/run

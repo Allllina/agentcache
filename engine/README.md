@@ -77,3 +77,40 @@ Each session warms up each case and policy once, then runs all six policy orders
 | Protect head, third | 30.69 | 7.75 | 29.76 |
 
 Quarter improved the third request in every paired fits batch. Its median paired throughput change was −3.36% and −0.57% across sessions. In protect head, Count4 improved throughput by about 10% in both sessions while substantially increasing the second request's wait. Quarter restored that wait close to native and gave up the third request's early start. No policy won on every objective.
+
+## Real weights
+
+The timing harness accepts a local safetensors model on CPU or CUDA. To reproduce the checkpoint, use a fresh directory and check all three files before loading. No tokenizer is needed.
+
+    set -e
+    rev=93efa2f097d58c2a74874c7e644dbc9b0cee75a2
+    model="$(mktemp -d)/SmolLM2-135M"
+    mkdir "$model"
+    for file in config.json generation_config.json model.safetensors
+    do
+        curl -fLsS "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/resolve/$rev/$file" -o "$model/$file"
+    done
+    python engine/check_model.py "$model"
+
+In the CPU vLLM environment described above, use a new process and an unused output path.
+
+    export OMP_NUM_THREADS=2 VLLM_CPU_OMP_THREADS_BIND=nobind
+    out="$(mktemp -d)"
+    python engine/timed.py --device cpu --model "$model" --output "$out/cpu.json"
+    python engine/summarize_timing.py "$out/cpu.json" > "$out/cpu.csv"
+
+The CPU path uses float32. The test forces 17 slots including the null slot to create contention. Each prompt repeats a distinct token ID (30, 31 or 32). Fixed output lengths and greedy generation allow a direct cross-policy token check. The harness rejects mismatches before saving timings. The saved JSON includes lengths, scheduling steps and timing data. It omits generated IDs, so verifying token equality again requires rerunning inference.
+
+### GPU acceptance criteria
+
+Status pending. Use a dedicated CUDA device, the same verified checkpoint and a CUDA build of vLLM 0.35.0. Record the driver version and device load separately. Run two fresh processes and preserve both reports.
+
+    out="$(mktemp -d)"
+    for run in 1 2
+    do
+        CUDA_VISIBLE_DEVICES=0 python engine/timed.py --device cuda --model "$model" --output "$out/gpu-$run.json"
+        python engine/summarize_timing.py "$out/gpu-$run.json" > "$out/gpu-$run.csv"
+    done
+    python engine/check_pair.py "$out/gpu-1.json" "$out/gpu-2.json"
+
+Require 144 valid measured batches per process, a matching GPU, dtype and software stack, cold caches, identical generated IDs across policies within each case, and the admission steps above. Report both sessions separately with second- and third-request TTFT and paired throughput changes. Retain negative results and flag sign reversals. CUDA uses automatic dtype selection. Compare policies within each device. Cross-device timings also reflect precision and kernel differences.
