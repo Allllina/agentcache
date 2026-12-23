@@ -15,52 +15,58 @@ import vllm
 from vllm.platforms import current_platform
 
 
+CASES = [
+    ("fits", [321, 289, 65], 8),
+    ("protect_head", [321, 449, 65], 24),
+    ("room", [129, 97, 65], 8),
+    ("over_budget", [321, 289, 129], 8),
+]
+
+
+def build(d, local=None):
+    config = dict(
+        architectures=["LlamaForCausalLM"],
+        model_type="llama",
+        num_hidden_layers=2,
+        num_attention_heads=2,
+        num_key_value_heads=2,
+        hidden_size=128,
+        intermediate_size=256,
+        max_position_embeddings=512,
+        vocab_size=1024,
+        bos_token_id=1,
+        eos_token_id=2,
+        rms_norm_eps=1e-5,
+        hidden_act="silu",
+        tie_word_embeddings=False,
+    )
+    Path(d, "config.json").write_text(json.dumps(config))
+    return vllm.LLM(
+        model=str(local.resolve()) if local else d,
+        load_format="safetensors" if local else "dummy",
+        skip_tokenizer_init=True,
+        dtype="auto" if local else "float32",
+        max_model_len=512,
+        block_size=32,
+        enable_prefix_caching=True,
+        kv_cache_memory_bytes=None if local else 32 * 1024**2,
+        num_gpu_blocks_override=17,
+        max_num_seqs=4,
+        max_num_batched_tokens=1024,
+        enforce_eager=True,
+        scheduler_cls=Reservation,
+        async_scheduling=False,
+        scheduler_reserve_full_isl=True,
+        disable_log_stats=False,
+        seed=7,
+    )
+
+
 def main():
     with tempfile.TemporaryDirectory() as d:
-        config = dict(
-            architectures=["LlamaForCausalLM"],
-            model_type="llama",
-            num_hidden_layers=2,
-            num_attention_heads=2,
-            num_key_value_heads=2,
-            hidden_size=128,
-            intermediate_size=256,
-            max_position_embeddings=512,
-            vocab_size=1024,
-            bos_token_id=1,
-            eos_token_id=2,
-            rms_norm_eps=1e-5,
-            hidden_act="silu",
-            tie_word_embeddings=False,
-        )
-        Path(d, "config.json").write_text(json.dumps(config))
-        model = vllm.LLM(
-            model=d,
-            load_format="dummy",
-            skip_tokenizer_init=True,
-            dtype="float32",
-            max_model_len=512,
-            block_size=32,
-            enable_prefix_caching=True,
-            kv_cache_memory_bytes=32 * 1024**2,
-            num_gpu_blocks_override=17,
-            max_num_seqs=4,
-            max_num_batched_tokens=1024,
-            enforce_eager=True,
-            scheduler_cls=Reservation,
-            async_scheduling=False,
-            scheduler_reserve_full_isl=True,
-            disable_log_stats=False,
-            seed=7,
-        )
+        model = build(d)
         records = []
-        cases = [
-            ("fits", [321, 289, 65], 8),
-            ("protect_head", [321, 449, 65], 24),
-            ("room", [129, 97, 65], 8),
-            ("over_budget", [321, 289, 129], 8),
-        ]
-        for case, lengths, tail in cases:
+        for case, lengths, tail in CASES:
             sizes = [8, 8, tail]
             for variant in ["native", "count4", "quarter"]:
                 params = [

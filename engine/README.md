@@ -49,3 +49,31 @@ The pool uses 17 slots including one null slot, with 32 tokens per block. Each b
 The third request in the second case generates 24 tokens. All others generate eight. The harness clears the cache between batches, verifies completion and identical output token IDs across policies, and checks [the admission records](evidence/admit.json). The final case illustrates unnecessary conservatism when a five-block backfill exceeds the four-block budget.
 
 This is a mechanism test on vLLM 0.35.0 with synthetic token IDs and dummy weights. It considers at most one promotion per scheduling step among the first eight waiting requests, estimates prompt blocks before decode growth, and falls back to native order for a blocked request with cached tokens. The harness tests a single full-attention group, synchronous FCFS, no preemption and no external KV transfers. It does not establish throughput, TTFT, starvation bounds or general workload improvements.
+
+## Paired timing experiment
+
+Use the same environment variables as the CPU integration checks and a fresh output path.
+
+    python engine/timed.py --device cpu --output /tmp/agentcache-run.json
+    python engine/summarize_timing.py /tmp/agentcache-run.json
+
+For a separate GPU experiment install the CUDA build of vLLM 0.35.0 on a dedicated GPU with a compatible local full-attention checkpoint in safetensors format. Use a single model replica, a vocabulary above 32 and at least 512 positions.
+
+    CUDA_VISIBLE_DEVICES=0 python engine/timed.py --device cuda --model /path/to/model --output /tmp/agentcache-gpu.json
+
+The CUDA path checks hardware availability and synchronizes the device around the timed call. It has not run beyond preflight. Both paths require identical output token IDs across variants and the same admission steps as the original mechanism test. A different kernel or checkpoint may fail those checks. Investigate before comparing results.
+
+Each session warms up each case and policy once, then runs all six policy orders twice per case. The four cases are shuffled within repetitions using a fixed seed. Cold prefix caches are verified for every batch. TTFT comes from vLLM request metrics, measured from request arrival to first token. Batch throughput divides completed output tokens by elapsed time around the blocking generation call, excluding the cache reset. The CSV reports medians per policy. The final column is the median of paired percentage changes, which can differ from a ratio of medians. The two sessions start fresh processes and use the same order. Timing samples are sensitive to host load, especially for small batches. They are repeated measurements of four synthetic cases.
+
+### Recorded CPU runs
+
+[Session 1](evidence/timing-cpu.csv) and [session 2](evidence/timing-cpu2.csv) contain 144 measured batches each. The table pools 24 measurements per cell and reports the median request TTFT in milliseconds.
+
+| Scenario and request | Native | Count4 | Quarter |
+|---|---:|---:|---:|
+| Fits, third | 21.23 | 7.05 | 7.00 |
+| Fits, second | 21.40 | 21.97 | 22.08 |
+| Protect head, second | 19.58 | 46.95 | 19.61 |
+| Protect head, third | 30.69 | 7.75 | 29.76 |
+
+Quarter improved the third request in every paired fits batch. Its median paired throughput change was −3.36% and −0.57% across sessions. In protect head, Count4 improved throughput by about 10% in both sessions while substantially increasing the second request's wait. Quarter restored that wait close to native and gave up the third request's early start. No policy won on every objective.

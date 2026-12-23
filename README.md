@@ -8,6 +8,8 @@ How much does the choice of cache policy depend on when a serving engine can reu
 
 [Live CPU scheduler experiment](engine/README.md#scheduler-integration) ran four cases under three policies in vLLM. With a long backfill, reserving capacity restored the blocked request’s start from step 25 to step 8 while increasing total steps from 33 to 40. These are scheduling steps on dummy weights, not latency measurements.
 
+[CPU timing results](engine/README.md#paired-timing-experiment) cover 288 measured batches across two processes. In the fits case the third request reached its first token earlier in all 24 paired comparisons under quarter reservation. Its median TTFT fell from 21.23 to 7.00 ms. Batch throughput did not consistently improve. The tiny dummy model is a controlled scheduling test.
+
 ## Admission scheduling
 
 [Bounded overtaking under KV pressure](admission/README.md) compares FIFO with three capacity-aware alternatives. At 16K blocks, allowing four overtakes reduced the fraction waiting from 31.56% to 28.11%. One request still waited 71.63 seconds longer than under FIFO. The [paired results](admission/summary.csv) track individual harm alongside averages.

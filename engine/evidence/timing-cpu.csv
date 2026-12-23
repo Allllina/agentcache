@@ -1,0 +1,13 @@
+case,policy,second_ms,third_ms,wall_ms,tokens_per_s,third_faster,tps_delta_pct
+fits,native,22.268,22.092,36.501,657.88,0,0.0
+fits,count4,25.205,7.862,37.994,631.78,12,-14.36
+fits,quarter,26.266,9.333,39.396,609.26,12,-3.36
+protect_head,native,24.145,39.344,79.907,502.27,0,0.0
+protect_head,count4,60.483,8.674,71.707,558.47,12,10.12
+protect_head,quarter,25.446,38.169,71.422,560.85,7,9.2
+room,native,5.173,5.006,17.927,1338.77,0,0.0
+room,count4,4.82,4.671,18.094,1332.03,7,1.14
+room,quarter,4.75,4.623,16.529,1451.95,6,-0.99
+over_budget,native,20.279,20.102,32.077,748.32,0,0.0
+over_budget,count4,23.348,8.238,33.982,706.26,12,-10.26
+over_budget,quarter,20.876,20.692,33.436,718.35,3,-6.42

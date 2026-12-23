@@ -13,6 +13,8 @@ check: live/replay parallel/run admission/run
 	$(PYTHON) admission/check.py
 	$(PYTHON) adaptive/check.py
 	$(PYTHON) engine/check_admit.py
+	$(PYTHON) engine/summarize_timing.py engine/evidence/timing-cpu.json | diff - engine/evidence/timing-cpu.csv
+	$(PYTHON) engine/summarize_timing.py engine/evidence/timing-cpu2.json | diff - engine/evidence/timing-cpu2.csv
 
 live/replay: live/replay.cpp live/cache.hpp
 	$(CXX) $(FLAGS) $< -o $@
