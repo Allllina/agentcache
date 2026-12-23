@@ -23,7 +23,7 @@ CASES = [
 ]
 
 
-def build(d, local=None):
+def build(d, local=None, scheduler=Reservation):
     config = dict(
         architectures=["LlamaForCausalLM"],
         model_type="llama",
@@ -54,7 +54,7 @@ def build(d, local=None):
         max_num_seqs=4,
         max_num_batched_tokens=1024,
         enforce_eager=True,
-        scheduler_cls=Reservation,
+        scheduler_cls=scheduler,
         async_scheduling=False,
         scheduler_reserve_full_isl=True,
         disable_log_stats=False,

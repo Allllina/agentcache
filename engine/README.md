@@ -114,3 +114,15 @@ Status pending. Use a dedicated CUDA device, the same verified checkpoint and a 
     python engine/check_pair.py "$out/gpu-1.json" "$out/gpu-2.json"
 
 Require 144 valid measured batches per process, a matching GPU, dtype and software stack, cold caches, identical generated IDs across policies within each case, and the admission steps above. Report both sessions separately with second- and third-request TTFT and paired throughput changes. Retain negative results and flag sign reversals. CUDA uses automatic dtype selection. Compare policies within each device. Cross-device timings also reflect precision and kernel differences.
+
+### CPU step tracing
+
+After verifying the local checkpoint above, run the following in the CPU environment with the same thread settings and a fresh output directory.
+
+    out="$(mktemp -d)"
+    python engine/steps.py "$model" "$out/steps.json"
+    python engine/steps.py "$model" "$out/steps2.json"
+    PYTHONPATH=engine python -c 'import json,sys,check_steps as c; c.report(json.load(open(sys.argv[1])))' "$out/steps.json"
+    PYTHONPATH=engine python -c 'import json,sys,check_steps as c; c.report(json.load(open(sys.argv[1])))' "$out/steps2.json"
+
+Run `python engine/check_steps.py` to verify both archived traces offline. Each step records the scheduler entry, scheduler return and entry into output processing as nanoseconds relative to the generation call, followed by the sorted scheduled token counts. No prompt text or generated token IDs are saved. The offline checker verifies nonoverlapping timestamps, expected prefill and decode widths, pairing, order balance and distinct traces.

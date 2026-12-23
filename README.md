@@ -6,6 +6,8 @@
 
 **Key result from 144 measured CPU batches with SmolLM2-135M.** In one pressure case, reserving KV space let the third request get its first token earlier in all 12 comparisons. The second request still started at step 8 but its median time to first token rose from 996 to 1,929 ms. The scheduling step concealed a latency regression. Inputs were synthetic. GPU validation is pending.
 
+[Where did the time go?](engine/results.md#where-the-delay-appears) In 96 additional CPU batches, we varied how long the promoted request kept decoding. In all 24 comparisons, extending its output from one to eight tokens increased the time penalty during steps 2–7. The end-to-end effect was less consistent.
+
 ## What the simulations revealed
 
 [Research review and duration experiment](engine/duration.md) examines how long a backfill can occupy KV blocks before it delays the queue head.
@@ -51,3 +53,7 @@ This builds five C++ executables, runs synthetic tests, checks replay tables and
 3. [Concurrent replay](parallel/README.md) adds reference counts, capacity limits and FIFO admission.
 
 Raw traces, upstream implementations, per-request logs and compiled binaries are excluded. Obtain traces from [Harvard MaDSys](https://huggingface.co/datasets/harvardMadsys/2026_prefixcache) under the provider's terms.
+
+## Attribution
+
+The replay studies use [Harvard MaDSys LLM Prefix-Cache Block Traces](https://huggingface.co/datasets/harvardMadsys/2026_prefixcache), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We sampled windows, simulated admission and eviction, and aggregated the resulting metrics. See Yiyu Liu, Minlan Yu and Juncheng Yang (2026), [When Fancy Eviction Fails](https://arxiv.org/abs/2609.28870). [PrefixSim](https://github.com/cacheMon/PrefixSim) supplies the external replay baseline. The CPU experiments use [vLLM](https://github.com/vllm-project/vllm) and [SmolLM2-135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M) with synthetic token IDs.

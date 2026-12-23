@@ -6,6 +6,7 @@ check: mechanism/run gate/run live/replay parallel/run admission/run
 	$(PYTHON) -c 'import sys; sys.exit("Assertions disabled") if not __debug__ else None'
 	$(PYTHON) -m unittest discover -s tests
 	$(PYTHON) engine/check_bundle.py
+	$(PYTHON) engine/check_steps.py
 	./mechanism/run
 	$(PYTHON) mechanism/check.py
 	./gate/run
