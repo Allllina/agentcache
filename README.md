@@ -2,7 +2,11 @@
 
 How much does the choice of cache policy depend on when a serving engine can reuse KV blocks? This repository evaluates that question with C++17 trace replay and Python checks.
 
-## Results
+## Admission scheduling
+
+[Bounded overtaking under KV pressure](admission/README.md) compares FIFO with three capacity-aware alternatives. At 16K blocks, allowing four overtakes reduced the fraction waiting from 31.56% to 28.11%. One request still waited 71.63 seconds longer than under FIFO. The [paired results](admission/summary.csv) track individual harm alongside averages.
+
+## Cache policy results
 
 On eight 5,000-request windows from FreeInference and Chutes, the preferred policy between LRU and Second Chance changed in 6 of 24 settings when going from arrival-ordered serial replay to concurrent admission with immediate reuse. Delaying visibility until completion changed 5 of 24 relative to the same serial baseline. Each window was reused at three capacities.
 
@@ -12,14 +16,9 @@ These are simulations. The recorded durations remain fixed. The model does not p
 
 Run from the repository root with Python 3.12, prometheus-client and a C++17 compiler.
 
-    c++ -O3 -std=c++17 parallel/run.cpp -o parallel/run
-    ./parallel/run
-    python3 live/test_probe.py
-    python3 live/check.py
-    python3 parallel/check.py
-    python3 cross/report.py
+    make check
 
-The binary without arguments runs assertions. Python checks compare the included aggregate tables. The probe test uses synthetic metrics.
+The three C++ programs run assertion tests without arguments. Python checks compare the included aggregate tables. The probe test uses synthetic metrics.
 
 ## Reproduce from traces
 

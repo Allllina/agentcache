@@ -18,3 +18,4 @@ parallel/run
 parallel/test
 gap32/[A-D]/
 cross/*_*/
+admission/run
