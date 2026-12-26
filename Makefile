@@ -8,6 +8,7 @@ check: mechanism/run gate/run live/replay parallel/run admission/run
 	$(PYTHON) engine/check_bundle.py
 	$(PYTHON) engine/check_steps.py
 	$(PYTHON) engine/check_a10.py
+	$(PYTHON) engine/site_data.py --check
 	./mechanism/run
 	$(PYTHON) mechanism/check.py
 	./gate/run

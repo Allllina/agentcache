@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentCache — LLM scheduling experiments</title>
+<meta name="description" content="Explore how KV cache scheduling changes first-token latency and throughput across 432 measured vLLM batches on CPU and NVIDIA A10.">
+<link rel="stylesheet" href="style.css">
+<header><a class="brand" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#224bde" d="M0 9 16 1 32 9 16 17Z M0 13 16 21 32 13V18L16 26 0 18Z"/><path fill="#142346" d="M0 21 16 29 32 21V25L16 33 0 25Z"/></svg>AgentCache</a>
+<nav><a href="#lab">Benchmarks</a><a href="#method">Method</a><a href="https://github.com/Allllina/agentcache">GitHub ↗</a></nav></header>
+<main>
+<section class="hero">
+<div><small>LLM SYSTEMS RESEARCH &nbsp; / &nbsp; V0.1</small>
+<h1>Who waits for<br>faster inference?</h1>
+<p>Letting a short prompt skip the queue raised throughput by <b>20–22%</b> on an NVIDIA A10. The request it passed waited longer in <b>all 24 comparisons.</b></p>
+<a class="cta" href="#lab">Explore the trade-off ↓</a></div>
+<figure><svg id="cache" viewBox="0 0 440 300" role="img" aria-label="Illustration of a sixteen-block KV cache with a highlighted row of four blocks"></svg><figcaption>KV CACHE &nbsp; / &nbsp; 16 BLOCKS × 32 TOKENS</figcaption></figure>
+</section>
+<section id="lab">
+<div class="heading"><h2>Benchmark explorer</h2><label>Session <select id="session"><option value="a10/gpu-1">NVIDIA A10 · Run 1</option><option value="a10/gpu-2">NVIDIA A10 · Run 2</option><option value="smol-cpu">CPU · Run 1</option></select></label></div>
+<div id="scenarios" role="group" aria-label="Scenario"></div>
+<p id="scenario"></p>
+<div class="panel">
+<div class="controls"><h3>Time to first token</h3><div id="policies" role="group" aria-label="Compare with Native"></div></div>
+<div id="results" aria-live="polite"></div>
+<p class="note">Bars show median latency in milliseconds. Changes use the median of 12 paired differences against Native. Shorter bars mean less waiting.</p>
+</div>
+<details><summary>Inspect the 12 paired measurements</summary><div id="raw"></div></details>
+</section>
+<section id="method"><small>EXPERIMENT DESIGN</small><h2>One queue, three policies</h2>
+<div class="cols"><article><h3>Native</h3>Keep arrival order. If the next request cannot fit in the KV cache, later requests wait.</article><article><h3>Count4</h3>Let a smaller request use available blocks. Each waiting request can be passed up to four times.</article><article><h3>Quarter</h3>Also cap promoted prompts at four blocks in total and reserve space for the largest skipped prompt.</article></div>
+<p>Each session measures 144 three-request batches with synthetic token IDs and SmolLM2-135M in vLLM 0.35.0. Both GPU processes shared one A10. CPU and GPU used different precision and kernels. Compare policies within a session.</p>
+<p>Five of eight GPU throughput comparisons changed direction across sessions. The headline applies only to Count4 in the long-backfill case. These tests do not predict production latency.</p>
+<div class="links"><a href="https://github.com/Allllina/agentcache/blob/v0.1/engine/a10.md">GPU report ↗</a><a href="https://github.com/Allllina/agentcache/blob/v0.1/engine/results.md">CPU tracing ↗</a><a href="https://github.com/Allllina/agentcache/tree/v0.1/engine/evidence">Raw evidence ↗</a></div>
+</section></main>
+<footer>AgentCache · v0.1 <a href="https://github.com/Allllina/agentcache/blob/v0.1/engine/reservation.py">Scheduler source ↗</a></footer>
+<script src="data.js"></script><script src="app.js"></script>
+</html>
