@@ -7,6 +7,7 @@ check: mechanism/run gate/run live/replay parallel/run admission/run
 	$(PYTHON) -m unittest discover -s tests
 	$(PYTHON) engine/check_bundle.py
 	$(PYTHON) engine/check_steps.py
+	$(PYTHON) engine/check_a10.py
 	./mechanism/run
 	$(PYTHON) mechanism/check.py
 	./gate/run

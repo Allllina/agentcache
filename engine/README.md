@@ -61,7 +61,7 @@ For a separate GPU experiment install the CUDA build of vLLM 0.35.0 on a dedicat
 
     CUDA_VISIBLE_DEVICES=0 python engine/timed.py --device cuda --model /path/to/model --output /tmp/agentcache-gpu.json
 
-The CUDA path checks hardware availability and synchronizes the device around the timed call. It has not run beyond preflight. Both paths require identical output token IDs across variants and the same admission steps as the original mechanism test. A different kernel or checkpoint may fail those checks. Investigate before comparing results.
+The CUDA path checks hardware availability and synchronizes the device around the timed call. [Two sessions on NVIDIA A10](a10.md) completed the protocol. Both paths require identical output token IDs across variants and the same admission steps as the original mechanism test. A different kernel or checkpoint may fail those checks. Investigate before comparing results.
 
 Each session warms up each case and policy once, then runs all six policy orders twice per case. The four cases are shuffled within repetitions using a fixed seed. Cold prefix caches are verified for every batch. TTFT comes from vLLM request metrics, measured from request arrival to first token. Batch throughput divides completed output tokens by elapsed time around the blocking generation call, excluding the cache reset. The CSV reports medians per policy. The final column is the median of paired percentage changes, which can differ from a ratio of medians. The two sessions start fresh processes and use the same order. Timing samples are sensitive to host load, especially for small batches. They are repeated measurements of four synthetic cases.
 
@@ -103,7 +103,7 @@ The CPU path uses float32. The test forces 17 slots including the null slot to c
 
 ### GPU acceptance criteria
 
-Status pending. Use a dedicated single-GPU host or container with one device visible to both CUDA and nvidia-smi. Install the CUDA build of vLLM 0.35.0 with Python 3.12 and prepare the checkpoint above. Run from the repository root.
+Use a dedicated single-GPU host or container with one device visible to both CUDA and nvidia-smi. Install the CUDA build of vLLM 0.35.0 with Python 3.12 and prepare the checkpoint above. Run from the repository root.
 
     out="$(mktemp -d)/pair"
     python engine/run_cuda.py "$model" "$out"

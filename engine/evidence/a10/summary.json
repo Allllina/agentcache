@@ -1,0 +1,64 @@
+{
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "samples": [
+    {
+      "name": "NVIDIA A10",
+      "driver_version": "620.70.10",
+      "utilization.gpu": "0",
+      "memory.used": "5",
+      "memory.total": "23028",
+      "utc": "2026-12-26T05:11:30.441852+00:00"
+    },
+    {
+      "name": "NVIDIA A10",
+      "driver_version": "620.70.10",
+      "utilization.gpu": "0",
+      "memory.used": "5",
+      "memory.total": "23028",
+      "utc": "2026-12-26T05:13:19.069734+00:00"
+    },
+    {
+      "name": "NVIDIA A10",
+      "driver_version": "620.70.10",
+      "utilization.gpu": "0",
+      "memory.used": "5",
+      "memory.total": "23028",
+      "utc": "2026-12-26T05:13:19.095219+00:00"
+    },
+    {
+      "name": "NVIDIA A10",
+      "driver_version": "620.70.10",
+      "utilization.gpu": "0",
+      "memory.used": "5",
+      "memory.total": "23028",
+      "utc": "2026-12-26T05:14:49.216255+00:00"
+    }
+  ],
+  "throughput_reversals": [
+    [
+      "fits",
+      "count4",
+      "tps_delta_pct"
+    ],
+    [
+      "fits",
+      "quarter",
+      "tps_delta_pct"
+    ],
+    [
+      "protect_head",
+      "quarter",
+      "tps_delta_pct"
+    ],
+    [
+      "room",
+      "quarter",
+      "tps_delta_pct"
+    ],
+    [
+      "over_budget",
+      "count4",
+      "tps_delta_pct"
+    ]
+  ]
+}

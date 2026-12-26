@@ -2,9 +2,11 @@
 
 **When should an LLM scheduler let a short request skip the queue?** AgentCache tests the trade-off between time to first token (TTFT), throughput and delays to requests already waiting for KV cache space.
 
-[Scheduler implementation](engine/reservation.py) · [Real-weight CPU results](engine/results.md) · [Verify locally](#verify-the-snapshot) · [GPU protocol](engine/README.md#gpu-acceptance-criteria)
+[NVIDIA A10 results](engine/a10.md) · [Scheduler implementation](engine/reservation.py) · [Real-weight CPU results](engine/results.md) · [Verify locally](#verify-the-snapshot) · [GPU protocol](engine/README.md#gpu-acceptance-criteria)
 
-**Key result from 144 measured CPU batches with SmolLM2-135M.** In one pressure case, reserving KV space let the third request get its first token earlier in all 12 comparisons. The second request still started at step 8 but its median time to first token rose from 996 to 1,929 ms. The scheduling step concealed a latency regression. Inputs were synthetic. GPU validation is pending.
+**GPU result · 288 measured batches.** In a long-backfill case, Count4 increased throughput by 20–22% but made the blocked request wait an extra 379–396 ms for its first token across two session medians. Quarter restored its admission step and gave up that throughput gain.
+
+**CPU result · 144 measured batches with SmolLM2-135M.** In one pressure case, reserving KV space let the third request get its first token earlier in all 12 comparisons. The second request still started at step 8 but its median time to first token rose from 996 to 1,929 ms. The scheduling step concealed a latency regression. Inputs were synthetic. On the A10 the same case showed a much smaller penalty of 1–3 ms in paired comparisons.
 
 [Where did the time go?](engine/results.md#where-the-delay-appears) In 96 additional CPU batches, we varied how long the promoted request kept decoding. In all 24 comparisons, extending its output from one to eight tokens increased the time penalty during steps 2–7. The end-to-end effect was less consistent.
 
@@ -14,13 +16,13 @@
 flowchart TD
     A["FreeInference and Chutes traces"] --> B["C++17 cache and queue replay"]
     B --> C["Held-out wait times and shared blocks"]
-    D["Synthetic prompts and SmolLM2-135M"] --> E["vLLM CPU scheduler"]
+    D["Synthetic prompts and SmolLM2-135M"] --> E["vLLM on CPU and NVIDIA A10"]
     E --> F["First-token latency and per-step timings"]
     C --> G["Offline verification with make check"]
     F --> G
 ```
 
-Replay measures policy effects under fixed request durations. The CPU experiments measure elapsed time on controlled inputs. Both paths save evidence that can be checked without downloading the inputs.
+Replay measures policy effects under fixed request durations. The CPU and GPU experiments measure elapsed time on controlled inputs. Both paths save evidence that can be checked without downloading the inputs.
 
 ## What the simulations revealed
 
@@ -32,7 +34,7 @@ Replay measures policy effects under fixed request durations. The CPU experiment
 
 ## Earlier engine checks with dummy weights
 
-[CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The trace studies below remain simulations. No GPU performance measurements are available.
+[CPU integration with vLLM 0.35.0](engine/README.md) matched cached-token counts in five offline generation cases using a tiny model with dummy weights. A separate differential test found zero serial hit-count mismatches against vLLM's full-attention cache manager across 2,000 synthetic requests replayed at four capacities. The trace studies below remain simulations.
 
 [Live CPU scheduler experiment](engine/README.md#scheduler-integration) ran four cases under three policies in vLLM. With a long backfill, reserving capacity restored the blocked request’s start from step 25 to step 8 while increasing total steps from 33 to 40. These are scheduling steps on dummy weights, not latency measurements.
 
