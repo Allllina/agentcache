@@ -2,7 +2,7 @@
 
 **When should an LLM scheduler let a short request skip the queue?** AgentCache tests the trade-off between time to first token (TTFT), throughput and delays to requests already waiting for KV cache space.
 
-[NVIDIA A10 results](engine/a10.md) · [Scheduler implementation](engine/reservation.py) · [Real-weight CPU results](engine/results.md) · [Verify locally](#verify-the-snapshot) · [GPU protocol](engine/README.md#gpu-acceptance-criteria)
+[Interactive benchmarks](https://allllina.github.io/agentcache/) · [NVIDIA A10 results](engine/a10.md) · [Scheduler implementation](engine/reservation.py) · [Real-weight CPU results](engine/results.md) · [Verify locally](#verify-the-snapshot) · [GPU protocol](engine/README.md#gpu-acceptance-criteria)
 
 **GPU result · 288 measured batches.** In a long-backfill case, Count4 increased throughput by 20–22% but made the blocked request wait an extra 379–396 ms for its first token across two session medians. Quarter restored its admission step and gave up that throughput gain.
 
